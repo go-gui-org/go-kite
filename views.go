@@ -227,11 +227,19 @@ func timelineContent(w *gui.Window) []gui.View {
 			}))
 		}
 
-		postContent = append(postContent,
-			textLink(gui.RichTextRun{Text: post.FormattedTimeAuthor, Link: post.BSkyLinkURI, Style: baseTextStyle}),
-			gui.Rectangle(gui.RectangleCfg{Height: 2, Width: 1}), // spacer
-			gui.Text(gui.TextCfg{Text: post.FormattedText, Mode: gui.TextModeWrap, TextStyle: postTextStyle}),
-		)
+		// The title and body sit in their own column with no spacing, so the
+		// spacer alone sets the gap between them. It is half of a 2px spacer
+		// plus the outer column's spacing on both sides of it.
+		postContent = append(postContent, gui.Column(gui.ContainerCfg{
+			Padding: gui.PaddingNone,
+			Sizing:  gui.FillFit,
+			Spacing: gui.NoSpacing,
+			Content: []gui.View{
+				textLink(gui.RichTextRun{Text: post.FormattedTimeAuthor, Link: post.BSkyLinkURI, Style: baseTextStyle}),
+				gui.Rectangle(gui.RectangleCfg{Height: theme.SpacingTight + 1, Width: 1}), // spacer
+				gui.Text(gui.TextCfg{Text: post.FormattedText, Mode: gui.TextModeWrap, TextStyle: postTextStyle}),
+			},
+		}))
 
 		if post.FormattedQuoteText != "" {
 			postContent = append(postContent, gui.Row(gui.ContainerCfg{

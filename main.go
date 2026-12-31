@@ -11,6 +11,9 @@ import (
 const (
 	appDefaultWidth  = 300
 	appDefaultHeight = 900
+	// appFontSize is the body text size at startup: the native macOS body
+	// size. The go-gui default theme uses 14.
+	appFontSize = 13
 )
 
 func main() {
@@ -39,6 +42,7 @@ func kiteWindowCfg(app *App) gui.WindowCfg {
 		WMClass: "go-kite",
 		OnInit: func(w *gui.Window) {
 			app := gui.State[App](w)
+			setFontSize(appFontSize, w)
 			session, err := loadSession()
 			if err != nil {
 				app.ErrorMsg = err.Error()

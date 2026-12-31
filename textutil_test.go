@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/go-gui-org/go-gui/gui"
 )
 
 func TestSanitizeText(t *testing.T) {
@@ -51,5 +53,43 @@ func TestIsSafeURI(t *testing.T) {
 	}
 	if isSafeURI("javascript:alert(1)") {
 		t.Fatal("javascript URI should be unsafe")
+	}
+}
+
+// A font step moves the body size and the sizes derived from it. A step past
+// the limit changes nothing.
+func TestChangeFontSize(t *testing.T) {
+	w := gui.NewWindow(gui.WindowCfg{})
+	before := w.Theme()
+	body := before.Cfg.TextStyleDef.Size
+
+	changeFontSize(2, 4, 30, w)
+	after := w.Theme()
+	if got := after.Cfg.TextStyleDef.Size; got != body+2 {
+		t.Errorf("body size = %v, want %v", got, body+2)
+	}
+	if got, old := after.TextStyleDisplay.Size, before.TextStyleDisplay.Size; got <= old {
+		t.Errorf("display size = %v, want more than %v", got, old)
+	}
+
+	changeFontSize(100, 4, 30, w)
+	if got := w.Theme().Cfg.TextStyleDef.Size; got != body+2 {
+		t.Errorf("out of range step: body size = %v, want %v", got, body+2)
+	}
+}
+
+// Kite starts at 13 pt, the body size of native macOS apps, not at the go-gui
+// default of 14 pt. The home directory is a temporary directory, so OnInit finds
+// no session and starts no network loop. os.UserHomeDir reads HOME on Unix and
+// USERPROFILE on Windows, so the test sets both.
+func TestStartupFontSize(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	cfg := kiteWindowCfg(&App{})
+	w := gui.NewWindow(cfg)
+	cfg.OnInit(w)
+	if got := w.Theme().Cfg.TextStyleDef.Size; got != 13 {
+		t.Errorf("body size = %v, want 13", got)
 	}
 }

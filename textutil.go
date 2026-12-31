@@ -70,13 +70,21 @@ func logError(msg string) {
 	log.Printf("%s > %s", time.Now().Format("15:04:05"), msg)
 }
 
+// setFontSize sets the body text size in points. Theme.With builds a new theme
+// from the changed settings, so the other text sizes follow the body size.
+func setFontSize(size float32, w *gui.Window) {
+	w.SetTheme(w.Theme().With(func(c *gui.ThemeCfg) { c.TextStyleDef.Size = size }))
+}
+
+// changeFontSize moves the body text size by delta points. A step that would
+// leave minSize..maxSize is logged and ignored.
 func changeFontSize(delta, minSize, maxSize float32, w *gui.Window) {
-	t, err := w.Theme().AdjustFontSize(delta, minSize, maxSize)
-	if err != nil {
-		logError(err.Error())
+	size := w.Theme().Cfg.TextStyleDef.Size + delta
+	if size < minSize || size > maxSize {
+		logError("new font size out of range")
 		return
 	}
-	w.SetTheme(t)
+	setFontSize(size, w)
 }
 
 func relativeShort(createdAt time.Time, now time.Time) string {
