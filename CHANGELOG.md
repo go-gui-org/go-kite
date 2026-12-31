@@ -9,7 +9,7 @@
 
 ### Changed
 
-- **Bump go-gui v0.99.1 to v0.102.0.** Dependency update.
+- **Bump go-gui v0.99.1 to v0.103.0.** Dependency update.
 - Post text, quote text and help descriptions use the theme's secondary text
   color, not a fixed gray. Dividers use `gui.Separator`, so they take the
   theme's divider color and thickness. Both now follow light and dark themes.
@@ -17,6 +17,9 @@
   link and the GitHub URL in the help view use the theme's link color and an
   underline. Right-click on a link opens a menu with Open Link and Copy Link.
   Links still open only `http` and `https` URLs.
+- The body text size at startup is 13 pt, the native macOS body size. It was 14
+  pt.
+- The gap between the title and the text of a post is smaller.
 
 ## [v0.3.0] - 2026-10-23
 
